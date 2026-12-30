@@ -18,10 +18,7 @@ For each entry: the decision area, the prompt and its constraints, what the AI p
   added afterwards.
 
 ## Entry 2 – Data preparation and split (Ayyoub Benqasim)
-- **Decision area:** feature engineering, temporal split, baseline
-- **Prompt:** _to be written by Ayyoub_
-- **AI output:** _..._
-- **Our verification / changes:** _..._
+- **No entry submitted** by Ayyoub Benqasim by the submission date.
 
 ## Entry 3 – Model selection and tuning (Hugo Dussart)
 - **Date:** 2026-12-30 – **Tool:** ChatGPT
@@ -41,3 +38,19 @@ For each entry: the decision area, the prompt and its constraints, what the AI p
 - **AI output (follow-up review):** identified the static 2025/26 data snapshot, verified the market-value date filter, and found that the simulator permitted European-cup minutes to exceed total minutes.
 - **Verification / changes:** the input table contains 4,695 eligible season records before the date filter; 24 have valuations before 1 September 2025. All 4,671 scored players pass the date filter. The simulator was corrected to cap European-cup minutes at the smaller of 1,500 and the total minutes, rounded down to the 30-minute input step. The correction was tested against all 4300 possible combinations of the two sliders (see AI_AUDIT flaw 6).
 - **Limits:** no live data integration has been implemented in this submitted version. The reported valuations are model estimates from the available season snapshot, not real-time prices or guaranteed transfer fees. The original request did not define a data provider or refresh frequency.
+
+## Entry 5 – Checking the app's value explanation (Gabriel Edmond)
+- **Date:** 2026-12-11 – **Tool:** Claude
+- **Decision area:** whether the explanation shown to the app user is correct (interpretation of the model)
+- **Prompt:** "In 'Why this value' we don't find the estimated value when we do the calculation: for Aaron Ramsdale we get
+  €17.86M, why?" (asked after multiplying the factors shown in the app by hand), followed by "I don't understand what
+  you fixed, the values in the app are the same."
+- **AI output:** traced the gap to the `season` feature, whose TreeSHAP contribution was missing from the feature groups,
+  and to a type problem when rebuilding the player row; rewrote the baseline and checked the decomposition on all
+  4,671 players.
+- **Our verification / changes:** recomputed Ramsdale by hand on the live app after the fix (€3.0M × factors ≈ €19.9M vs
+  €19.7M predicted; the gap is rounding); asked for the reboot of the deployed app because the first fix was not yet
+  online; the remaining rounding gap is now stated under the chart (AI_AUDIT flaw 5).
+- **Weakness of this entry:** the first explanation of the fix was too technical; the check only became convincing once
+  it was redone on the deployed app with the displayed numbers.
+
