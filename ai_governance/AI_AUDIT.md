@@ -40,8 +40,15 @@ Only flaws we actually found and fixed. Owners to confirm / complete the "found 
 - **Fix:** conclusion rewritten from the table of medians by age (notebook 01, section 5).
 - **Version update:** EDA v1.1
 
-## Flaw 5 – _to be found by the remaining member_
-- **Found by:** _name_
-- **AI output:** _..._
-- **Problem (root cause):** _..._
-- **Fix:** _..._
+## Flaw 5 – Value breakdown in the app did not add up to the predicted value
+- **Found by:** Gabriel Edmond
+- **AI output:** the "Why this value?" chart (TreeSHAP contributions grouped by feature family) generated for `app/app.py`.
+- **Problem (root cause):** multiplying the displayed factors for Aaron Ramsdale gave about €17.9M instead of the €19.7M
+  predicted. The AI-written grouping left out the `season` feature, so its contribution (about ×1.13 for this player,
+  close to ×1 for Kylian Mbappé, which is why the first check looked right) was silently dropped. The same function also
+  rebuilt the row with `to_dict()`, which turned a missing categorical value into a float column and made the
+  encoder crash for players with a missing field (e.g. preferred foot).
+- **Fix:** the season contribution is now part of the baseline ("typical player 2025/26"), and the row is passed as a
+  one-row slice of the original DataFrame so column types are kept. Checked on all 4,671 players: baseline × factors
+  equals the prediction (maximum relative gap 7e-6). The remaining gap a reader sees comes only from rounding the
+  factors to 2 decimals, which is now stated under the chart.
