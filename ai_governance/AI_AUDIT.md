@@ -14,7 +14,7 @@ Only flaws we actually found and fixed. Owners to confirm / complete the "found 
 - **Version update:** v0.1 → v0.2 (notebook 03, sections 1–2)
 
 ## Flaw 2 – Back-test conclusion confounded by age
-- **Found by:** original finder not confirmed. **Module owner:** Hugo Dussart. Follow-up verification by Arthur Vanlaeres with ChatGPT on 30 December 2026.
+- **Found by:** original finder not confirmed. **Module owner:** Hugo Dussart. Follow-up verification by Hugo Dussart with ChatGPT (Arthur Vanlaeres's account) on 30 December 2026.
 - **AI output:** a quintile chart of next-year value change by undervaluation ratio, read as a test of the model.
 - **Problem (root cause):** the raw quintiles mix differences in player age with the effect of the model ratio.
   Age is strongly negatively associated with next-year log market-value change (Pearson r ≈ −0.49). The chart alone
@@ -65,3 +65,15 @@ Only flaws we actually found and fixed. Owners to confirm / complete the "found 
 - **Fix:** the European-cup slider is now capped at `min(1500, (minutes // 30) * 30)`. The upper bound follows total minutes and is aligned with the 30-minute slider step, preventing impossible negative league minutes. The trained model and player data are unchanged.
 - **Verification:** reproduced the invalid original arithmetic (450 − 1,500 = −1,050). Evaluated the corrected bound and league-minute expression for all 4300 combinations of allowed total and European minutes; all produced non-negative league minutes. At 450 total minutes the maximum European-cup input is 450; at 500 total minutes it is 480. The corrected Python source parses successfully. This was an isolated logic test, not a full Streamlit browser test.
 - **Version update:** app v1.2 (simulator input validation).
+
+## Flaw 7 – Notebook 03 chose the analysed model on the test season
+- **Found by:** Hugo Dussart (review of notebook 03 with ChatGPT, 30 December 2026; see PROMPT_LOG entry 3). Fixed by Gabriel Edmond.
+- **AI output:** in the AI-generated notebook 03, the model used for the error analysis, permutation importance and
+  back-test was selected with `best_name = min(test_res, key=...RMSE...)`, i.e. by its score on the held-out test season.
+- **Problem (root cause):** any choice made by looking at the test season turns it into a second validation set
+  (data leakage in model selection). The tuning itself was done on validation, but this line still used the test scores.
+- **Fix:** the model is now fixed in the code as the one chosen on the validation season (tuned detrended XGBoost,
+  sections 1–2). It is the same model the old line picked, so no reported figure changes; `tools/build_notebooks.py`
+  and the HTML export were updated too.
+- **Version update:** notebook 03, section 4
+
