@@ -170,7 +170,7 @@ for name, m in final.items():
     test_res[name] = scores(test["log_value"], test_pred[name])
 pd.DataFrame(test_res).T.round(3)"""),
     ("md", "## 4. Error analysis"),
-    ("code", """best_name = min(test_res, key=lambda k: test_res[k]["RMSE (log10)"])
+    ("code", """best_name = "XGBoost detrended (tuned)"  # chosen on the validation season (sections 1-2), never on the test season
 t = test.assign(pred=test_pred[best_name], err=lambda d: d.pred - d.log_value)
 t["value_band"] = pd.cut(t["market_value"], [0, 1e6, 5e6, 20e6, 1e9], labels=["<1M", "1-5M", "5-20M", ">20M"])
 fig, ax = plt.subplots(1, 2, figsize=(14, 4))

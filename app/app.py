@@ -284,7 +284,9 @@ with tab3:
     league = i1.selectbox("League", list(LEAGUES), format_func=LEAGUES.get)
     age = i2.slider("Age", 17, 38, 23)
     minutes = i2.slider("Minutes played this season", 450, 5000, 2500, step=50)
-    europe = i2.slider("…of which in European cups", 0, 1500, 0, step=30)
+    # European minutes are a subset of total minutes; keep the upper bound aligned to the step.
+    europe_max = min(1500, (minutes // 30) * 30)
+    europe = i2.slider("…of which in European cups", 0, europe_max, 0, step=30)
     goals = i3.slider("Goals", 0, 50, 8)
     assists = i3.slider("Assists", 0, 30, 5)
     win = i3.slider("Club league win rate (%)", 0, 100, 50) / 100
